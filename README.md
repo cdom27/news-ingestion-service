@@ -1,0 +1,1 @@
+This self-hosted pipeline is for testing news source ingestion and Ollama-based entity (and other pre-analysis) processing. It is intended to become a microservice for [Unearth](https://unearth.news), see repo [here](https://github.com/cdom27/unearth).
