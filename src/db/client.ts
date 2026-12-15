@@ -9,7 +9,6 @@ if (!databaseUrl) {
 }
 
 const client = postgres(databaseUrl, {
-  // Neon pooled URLs work with prepared statements disabled.
   prepare: false,
   max: 5,
 });
