@@ -1,13 +1,21 @@
 {
   "name": "news-ingestion",
   "scripts": {
-    "dev": "bun run --hot src/index.ts"
+    "dev": "bun run build:css && concurrently -k \"bun run watch:css\" \"bun run dev:server\"",
+    "dev:server": "bun run --hot src/index.tsx",
+    "build:css": "tailwindcss -i ./src/styles.css -o ./public/styles.css",
+    "watch:css": "tailwindcss -i ./src/styles.css -o ./public/styles.css --watch"
   },
   "dependencies": {
-    "hono": "^5.0.0"
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.0",
+    "postgres": "^4.3.0"
   },
   "devDependencies": {
     "@hono/cli": "^1.0.0",
-    "@types/bun": "latest"
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/bun": "latest",
+    "concurrently": "^10.1.0",
+    "tailwindcss": "^4.3.5"
   }
 }
