@@ -4,11 +4,16 @@
     "dev": "bun run build:css && concurrently -k \"bun run watch:css\" \"bun run dev:server\"",
     "dev:server": "bun run --hot src/index.tsx",
     "build:css": "tailwindcss -i ./src/styles.css -o ./public/styles.css",
-    "watch:css": "tailwindcss -i ./src/styles.css -o ./public/styles.css --watch"
+    "watch:css": "tailwindcss -i ./src/styles.css -o ./public/styles.css --watch",
+    "db:push": "drizzle-kit push",
+    "db:seed": "bun run src/db/seed.ts"
   },
   "dependencies": {
+    "@mozilla/readability": "^0.6.0",
     "drizzle-orm": "^0.45.4",
+    "fast-xml-parser": "^5.12.1",
     "hono": "^5.0.0",
+    "linkedom": "^0.18.15",
     "postgres": "^4.3.0"
   },
   "devDependencies": {
@@ -16,6 +21,8 @@
     "@tailwindcss/cli": "^4.3.5",
     "@types/bun": "latest",
     "concurrently": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.5"
   }
 }

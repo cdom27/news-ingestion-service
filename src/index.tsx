@@ -1,8 +1,10 @@
-import { desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { readFile } from "node:fs/promises";
-import { db } from "./db/client";
-import { articles, sources } from "./db/schema";
+import {
+  isIngestionRunning,
+  loadDashboardData,
+  startIngestionRun,
+} from "./ingestion/run";
 import { LandingView } from "./views/landing";
 
 const app = new Hono();
@@ -12,7 +14,6 @@ app.get("/styles.css", async (c) => {
     new URL("../public/styles.css", import.meta.url),
     "utf8",
   );
-
   return c.body(stylesheet, 200, {
     "Content-Type": "text/css; charset=utf-8",
     "Cache-Control": "no-cache",
@@ -20,39 +21,31 @@ app.get("/styles.css", async (c) => {
 });
 
 app.get("/", async (c) => {
-  let latestArticles: {
-    id: string;
-    title: string;
-    url: string;
-    sourceName: string;
-    publishedTime: Date;
-  }[] = [];
-  let hasDatabaseError = false;
-
   try {
-    latestArticles = await db
-      .select({
-        id: articles.id,
-        title: articles.title,
-        url: articles.url,
-        sourceName: sources.name,
-        publishedTime: articles.publishedTime,
-      })
-      .from(articles)
-      .innerJoin(sources, eq(articles.sourceId, sources.id))
-      .orderBy(desc(articles.publishedTime), desc(articles.createdAt))
-      .limit(3);
+    const dashboard = await loadDashboardData();
+    return c.html(<LandingView {...dashboard} />);
   } catch (error) {
-    console.error("Unable to load the latest articles from Postgres:", error);
-    hasDatabaseError = true;
+    console.error("Unable to load ingestion dashboard:", error);
+    return c.html(
+      <LandingView
+        feeds={[]}
+        runs={[]}
+        items={[]}
+        running={isIngestionRunning()}
+        error={error instanceof Error ? error.message : String(error)}
+      />,
+      500,
+    );
   }
+});
 
-  return c.html(
-    <LandingView
-      latestArticles={latestArticles}
-      hasDatabaseError={hasDatabaseError}
-    />,
-  );
+app.post("/ingestion/run", async (c) => {
+  try {
+    await startIngestionRun();
+  } catch (error) {
+    console.error("Unable to start ingestion run:", error);
+  }
+  return c.redirect("/", 303);
 });
 
 export default app;
